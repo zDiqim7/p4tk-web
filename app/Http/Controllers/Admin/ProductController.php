@@ -11,9 +11,23 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 class ProductController extends Controller
 {
+    private const IMAGE_DIRECTORIES = [
+        'menu' => [
+            'minuman' => 'menu/drinks',
+            'makanan' => 'menu/food',
+            'camilan' => 'menu/food',
+        ],
+        'product' => [
+            'biji-kopi' => 'products/coffee-beans',
+            'merchandise' => 'products/merchandise',
+        ],
+    ];
+
     public function index(Request $request): View
     {
         $products = Product::query()
@@ -51,8 +65,13 @@ class ProductController extends Controller
         $validated['is_featured'] = $request->boolean('is_featured');
 
         if ($request->hasFile('image')) {
-            $folder = $validated['catalog_type'] === 'menu' ? 'menu' : 'products';
-            $validated['image_path'] = $request->file('image')->store($folder, 's3');
+            $imagePath = $request->file('image')->store($this->imageDirectoryFor($validated), 's3');
+
+            if ($imagePath === false) {
+                throw new RuntimeException('Gagal mengunggah gambar produk ke penyimpanan.');
+            }
+
+            $validated['image_path'] = $imagePath;
         }
 
         Product::create($validated);
@@ -76,12 +95,17 @@ class ProductController extends Controller
 
         if ($request->hasFile('image')) {
             $oldPath = $product->image_path;
-            $folder = $validated['catalog_type'] === 'menu' ? 'menu' : 'products';
-            $validated['image_path'] = $request->file('image')->store($folder, 's3');
+            $imagePath = $request->file('image')->store($this->imageDirectoryFor($validated), 's3');
 
-            if (! empty($oldPath) && ! str_starts_with((string) $oldPath, 'http')) {
-                Storage::disk('s3')->delete((string) $oldPath);
+            if ($imagePath === false) {
+                throw new RuntimeException('Gagal mengunggah gambar produk ke penyimpanan.');
             }
+
+            $validated['image_path'] = $imagePath;
+            $product->update($validated);
+            $this->deleteImageIfUnreferenced($oldPath);
+
+            return redirect()->route('admin.products.index')->with('status', 'Produk berhasil diperbarui.');
         }
 
         $product->update($validated);
@@ -95,11 +119,9 @@ class ProductController extends Controller
             return back()->with('error', 'Produk yang sudah digunakan pada pesanan tidak dapat dihapus.');
         }
 
-        if (! empty($product->image_path) && ! str_starts_with((string) $product->image_path, 'http')) {
-            Storage::disk('s3')->delete((string) $product->image_path);
-        }
-
+        $imagePath = $product->image_path;
         $product->delete();
+        $this->deleteImageIfUnreferenced($imagePath);
 
         return redirect()->route('admin.products.index')->with('status', 'Produk berhasil dihapus.');
     }
@@ -111,5 +133,38 @@ class ProductController extends Controller
         $status = $product->is_available ? 'Produk tersedia kembali.' : 'Produk ditandai stok habis.';
 
         return back()->with('status', $status);
+    }
+
+    /**
+     * @param  array<string, mixed>  $productData
+     */
+    private function imageDirectoryFor(array $productData): string
+    {
+        $category = Category::query()->findOrFail($productData['category_id']);
+        $directory = self::IMAGE_DIRECTORIES[$productData['catalog_type']][$category->slug] ?? null;
+
+        if ($directory === null) {
+            throw ValidationException::withMessages([
+                'category_id' => 'Kategori ini tidak mendukung unggahan gambar.',
+            ]);
+        }
+
+        return $directory;
+    }
+
+    private function deleteImageIfUnreferenced(?string $imagePath): void
+    {
+        if (
+            $imagePath === null
+            || preg_match('#^(menu|products)/[A-Za-z0-9._/-]+$#D', $imagePath) !== 1
+            || str_contains($imagePath, '..')
+            || Product::query()->where('image_path', $imagePath)->exists()
+        ) {
+            return;
+        }
+
+        if (! Storage::disk('s3')->delete($imagePath)) {
+            throw new RuntimeException('Gagal menghapus gambar yang tidak lagi digunakan.');
+        }
     }
 }

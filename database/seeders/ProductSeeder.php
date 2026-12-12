@@ -385,7 +385,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'floral-drift',
                 'description' => 'A vibrant Ethiopian coffee with delicate floral aromas, bright lemon acidity, and juicy peach sweetness. Light-bodied and expressive, with a clean, fragrant finish.',
                 'price' => 367500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/solar-bloom.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => true,
                 'catalog_attributes' => [
@@ -412,7 +412,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'night-harvest',
                 'description' => 'A smooth Brazilian coffee featuring roasted hazelnut, creamy milk chocolate, and brown sugar sweetness. Low-key acidity and a rounded body make it excellent for espresso and milk-based drinks.',
                 'price' => 299850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/midnight-grove.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => true,
                 'catalog_attributes' => [
@@ -439,7 +439,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'soft-ember',
                 'description' => 'A refined Guatemalan coffee combining juicy plum notes with buttery toffee and delicate almond sweetness. Its balanced acidity and silky body create a smooth, lingering finish.',
                 'price' => 337500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/valvet-dawn.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => true,
                 'catalog_attributes' => [
@@ -493,7 +493,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'forest-light',
                 'description' => 'A mellow Peruvian coffee with crisp apple notes, gentle honey sweetness, and soft milk chocolate undertones. Its clean cup and balanced body make it a versatile everyday choice.',
                 'price' => 314850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/moss-morning.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -520,7 +520,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'pacific-glow',
                 'description' => 'A bright Costa Rican coffee with fresh orange acidity, silky milk chocolate, and golden honey sweetness. Its rounded texture and lively aroma create a balanced, polished cup.',
                 'price' => 359850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/ember-coast.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -547,7 +547,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'signal-one',
                 'description' => 'A delicate Rwandan coffee with black tea aromatics, refreshing citrus acidity, and crisp red apple sweetness. Light-bodied and elegant, with a clean finish that highlights its clarity.',
                 'price' => 374850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/static-theory.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -574,7 +574,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'slow-morning',
                 'description' => 'A comforting Honduran coffee with buttery caramel, ripe pear, and mellow cocoa notes. Smooth and balanced, it delivers a sweet, approachable cup for relaxed mornings.',
                 'price' => 307500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/sunday-ritual.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -601,7 +601,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'afterglow',
                 'description' => 'A smooth Salvadoran coffee with ripe red grape, rich cocoa, and subtle vanilla sweetness. Its gentle acidity and rounded mouthfeel make every sip feel balanced and mellow.',
                 'price' => 344850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/violet-hour.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -628,7 +628,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'orchard-bloom',
                 'description' => 'A lively Burundian coffee bursting with red berry character, delicate apricot sweetness, and floral honey notes. Its bright acidity and juicy finish create a vibrant, fruit-forward cup.',
                 'price' => 367500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/wild-orchard.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -655,7 +655,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'urban-harvest',
                 'description' => 'A grounded Nicaraguan coffee with buttery toffee, toasted walnut, and dried fig sweetness. Its smooth body and restrained acidity produce a rich, dependable cup.',
                 'price' => 322500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/concrete-bloom.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -682,7 +682,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'high-altitude',
                 'description' => 'A crisp Tanzanian coffee with lively lime acidity, delicate black tea character, and sweet apricot undertones. Bright and refreshing, with a clean finish and excellent clarity.',
                 'price' => 352500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/citrus-theory.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -709,7 +709,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'side-a',
                 'description' => 'A mellow Mexican coffee blending rich chocolate, toasted pecan, and a hint of orange zest. Its balanced sweetness and gentle acidity make it a versatile choice for filter coffee or espresso.',
                 'price' => 314850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/analog-days.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -763,7 +763,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'first-light',
                 'description' => 'A bright Ecuadorian coffee with juicy strawberry notes, creamy milk chocolate, and delicate honey sweetness. Its lively aroma and fruit-forward character make it an engaging morning brew.',
                 'price' => 382500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/daybreak-club.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -790,7 +790,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'volcanic-gold',
                 'description' => 'A bold Indonesian coffee with deep dark chocolate, warming spice, and rich molasses sweetness. Full-bodied and earthy, it delivers a powerful cup with a lingering, robust finish.',
                 'price' => 329850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/obsidian-works.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -817,7 +817,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'garden-notes',
                 'description' => 'A distinctive Ugandan coffee with juicy blackcurrant, smooth cocoa, and refreshing citrus notes. Balanced sweetness and a gentle earthy depth create a complex yet approachable cup.',
                 'price' => 307500,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/paper-garden.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -844,7 +844,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'southern-orbit',
                 'description' => 'A balanced Bolivian coffee with bright raspberry acidity, silky caramel sweetness, and rich cocoa undertones. Elegant and smooth, with a lively fruit character and a satisfying finish.',
                 'price' => 374850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/red-meridian.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -871,7 +871,7 @@ class ProductSeeder extends Seeder
                 'slug' => 'tropical-static',
                 'description' => 'A lively Colombian coffee bursting with tropical mango, tangy passion fruit, and sweet cane sugar. Its juicy acidity and aromatic finish deliver a bright, expressive cup for adventurous coffee drinkers.',
                 'price' => 404850,
-                'image_path' => null,
+                'image_path' => 'products/coffee-beans/golden-frequency.jpg',
                 'catalog_type' => 'product',
                 'is_featured' => false,
                 'catalog_attributes' => [
@@ -894,25 +894,55 @@ class ProductSeeder extends Seeder
             ],
         ];
 
+        $legacyCoffeeImagePaths = [
+            'floral-drift' => 'products/coffee-beans/terra-roast.jpg',
+            'night-harvest' => 'products/coffee-beans/blue-current.jpg',
+            'soft-ember' => 'products/coffee-beans/alpine-signal.jpg',
+            'forest-light' => 'products/coffee-beans/terra-roast.jpg',
+            'pacific-glow' => 'products/coffee-beans/blue-current.jpg',
+            'signal-one' => 'products/coffee-beans/alpine-signal.jpg',
+            'slow-morning' => 'products/coffee-beans/terra-roast.jpg',
+            'afterglow' => 'products/coffee-beans/blue-current.jpg',
+            'orchard-bloom' => 'products/coffee-beans/alpine-signal.jpg',
+            'urban-harvest' => 'products/coffee-beans/terra-roast.jpg',
+            'high-altitude' => 'products/coffee-beans/blue-current.jpg',
+            'side-a' => 'products/coffee-beans/alpine-signal.jpg',
+            'first-light' => 'products/coffee-beans/terra-roast.jpg',
+            'volcanic-gold' => 'products/coffee-beans/blue-current.jpg',
+            'garden-notes' => 'products/coffee-beans/alpine-signal.jpg',
+            'southern-orbit' => 'products/coffee-beans/terra-roast.jpg',
+            'tropical-static' => 'products/coffee-beans/blue-current.jpg',
+        ];
+
         foreach ($products as $product) {
             $category = Category::query()
                 ->where('slug', $product['category'])
                 ->firstOrFail();
 
-            Product::updateOrCreate(
-                ['slug' => $product['slug']],
-                [
-                    'category_id' => $category->id,
-                    'catalog_type' => $product['catalog_type'],
-                    'name' => $product['name'],
-                    'description' => $product['description'],
-                    'price' => $product['price'],
-                    'image_path' => $product['image_path'],
-                    'is_available' => true,
-                    'is_featured' => $product['is_featured'],
-                    'catalog_attributes' => $product['catalog_attributes'],
-                ],
-            );
+            $record = Product::query()->firstOrNew(['slug' => $product['slug']]);
+            $currentImagePath = $record->image_path;
+
+            $record->fill([
+                'category_id' => $category->id,
+                'catalog_type' => $product['catalog_type'],
+                'name' => $product['name'],
+                'description' => $product['description'],
+                'price' => $product['price'],
+                'is_available' => true,
+                'is_featured' => $product['is_featured'],
+                'catalog_attributes' => $product['catalog_attributes'],
+            ]);
+
+            if (
+                ! $record->exists
+                || $currentImagePath === null
+                || $currentImagePath === $product['image_path']
+                || $currentImagePath === ($legacyCoffeeImagePaths[$product['slug']] ?? null)
+            ) {
+                $record->image_path = $product['image_path'];
+            }
+
+            $record->save();
         }
     }
 }

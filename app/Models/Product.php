@@ -46,14 +46,14 @@ class Product extends Model
             return asset($imagePath);
         }
 
+        if (str_starts_with($imagePath, 'assets/')) {
+            return asset($imagePath);
+        }
+
         $baseUrl = trim((string) config('filesystems.disks.s3.url', ''));
 
         if ($baseUrl !== '') {
             return rtrim($baseUrl, '/').'/'.ltrim($imagePath, '/');
-        }
-
-        if (str_starts_with($imagePath, 'assets/')) {
-            return asset(ltrim($imagePath, '/'));
         }
 
         if (preg_match('#^(menu|products)/#', $imagePath) === 1) {
