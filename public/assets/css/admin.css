@@ -17,7 +17,7 @@
 }
 
 body.admin-page {
-    min-width: 320px;
+    min-width: 0;
     min-height: 100vh;
     margin: 0;
     background: var(--admin-paper);
@@ -26,6 +26,21 @@ body.admin-page {
 
 .admin-page a {
     color: inherit;
+}
+
+.admin-nav-badge {
+    display: inline-grid;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    place-items: center;
+    margin-left: 0.35rem;
+    padding: 0 0.35rem;
+    border: 2px solid var(--admin-ink);
+    background: var(--admin-accent);
+    color: var(--admin-ink);
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1;
 }
 
 .admin-login-page {
@@ -172,6 +187,83 @@ body.admin-page {
     color: var(--admin-danger);
     font-size: 0.82rem;
     font-weight: 700;
+}
+
+.auth-error-banner {
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1rem;
+    border: var(--admin-border);
+    background: var(--admin-danger);
+    box-shadow: 4px 4px 0 var(--admin-ink);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.auth-error-banner strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 900;
+}
+
+.auth-error-banner ul {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.auth-password-control {
+    position: relative;
+}
+
+.auth-password-control input {
+    padding-right: 7rem;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.45rem;
+    min-width: 5.75rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.55rem;
+    border: 2px solid var(--admin-ink);
+    background: var(--admin-accent-light);
+    color: var(--admin-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    transform: translateY(-50%);
+}
+
+.auth-password-toggle:focus-visible,
+.auth-remember:focus-within {
+    outline: 3px dashed var(--admin-ink);
+    outline-offset: 3px;
+}
+
+.auth-remember {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.auth-remember input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0;
+    accent-color: var(--admin-ink);
+}
+
+.auth-remember span {
+    white-space: nowrap;
 }
 
 .auth-submit {

@@ -27,17 +27,7 @@
             <div class="cart-items">
                 @foreach ($items as $key => $item)
                     <article class="cart-item">
-                        @php
-                            $cartItemImage = data_get($item, 'image_url', null);
-
-                            if ($cartItemImage === null && ! empty($item['image_path'])) {
-                                $cartItemImage = \App\Models\Product::make(['image_path' => $item['image_path']])->image_url;
-                            }
-                        @endphp
-
-                        @if ($cartItemImage)
-                            <img src="{{ $cartItemImage }}" alt="{{ $item['name'] }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/logo/coffee-cup.png') }}';">
-                        @endif
+                        <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('assets/img/logo/coffee-cup.png') }}';">
                         <div class="cart-item-details">
                             <h2>{{ $item['name'] }}</h2>
                             <p>{{ $item['customization_summary'] }}</p>

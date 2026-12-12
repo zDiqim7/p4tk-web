@@ -13,9 +13,20 @@
         <section class="auth-card" aria-labelledby="login-title">
             <div class="auth-card-heading">
                 <span class="auth-eyebrow">RUANG ADMIN</span>
-                <h1 id="login-title">Sign in</h1>
+                <h1 id="login-title">Masuk</h1>
                 <p>Masuk untuk mengelola katalog Kopisthetics.</p>
             </div>
+
+            @if ($errors->any())
+                <div class="auth-error-banner" role="alert" aria-labelledby="login-error-title">
+                    <strong id="login-error-title">Login gagal</strong>
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <form class="auth-form" method="POST" action="{{ route('admin.login.store') }}">
                 @csrf
@@ -39,25 +50,53 @@
 
                 <div class="auth-field">
                     <label for="password">Password <span aria-hidden="true">*</span></label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        placeholder="Masukkan password"
-                        required
-                        autocomplete="current-password"
-                        @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
-                    >
+                    <div class="auth-password-control">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Password"
+                            required
+                            autocomplete="current-password"
+                            @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                        >
+                        <button
+                            class="auth-password-toggle"
+                            type="button"
+                            data-password-toggle
+                            aria-controls="password"
+                            aria-label="Tampilkan password"
+                            aria-pressed="false"
+                        >Tampilkan</button>
+                    </div>
                     @error('password')
                         <p id="password-error" class="auth-error" role="alert">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <label class="auth-remember" for="remember">
+                    <input id="remember" name="remember" type="checkbox" value="1" @checked(old('remember'))>
+                    <span>Ingat Saya</span>
+                </label>
 
                 <button class="auth-submit" type="submit">
                     Masuk
                     <span aria-hidden="true">→</span>
                 </button>
             </form>
+
+            <script>
+                const passwordInput = document.getElementById('password');
+                const passwordToggle = document.querySelector('[data-password-toggle]');
+
+                passwordToggle.addEventListener('click', () => {
+                    const isVisible = passwordInput.type === 'password';
+                    passwordInput.type = isVisible ? 'text' : 'password';
+                    passwordToggle.setAttribute('aria-pressed', String(isVisible));
+                    passwordToggle.setAttribute('aria-label', `${isVisible ? 'Sembunyikan' : 'Tampilkan'} password`);
+                    passwordToggle.textContent = isVisible ? 'Sembunyikan' : 'Tampilkan';
+                });
+            </script>
 
             <a class="auth-home-link" href="{{ route('home') }}">
                 <span aria-hidden="true">←</span>

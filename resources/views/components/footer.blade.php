@@ -37,4 +37,5 @@
       </a>
     </div>
   </nav>
+  <a class="footer-admin-link" href="{{ route('admin.login') }}">Portal Petugas</a>
 </footer>

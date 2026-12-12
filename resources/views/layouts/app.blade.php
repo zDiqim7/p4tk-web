@@ -16,12 +16,17 @@
     @stack('styles')
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/madoka-suka-panci-gratis.jpg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/logo/cup.png') }}">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
     @include('components.navigation')
     @yield('content')
+    @auth
+        @if (auth()->user()->is_admin)
+            <a class="admin-dashboard-shortcut" href="{{ route('admin.orders.index') }}">Ke Dashboard Pesanan</a>
+        @endif
+    @endauth
     @include('components.footer')
     @include('components.cart-drawer')
 

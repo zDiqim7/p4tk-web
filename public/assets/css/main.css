@@ -198,6 +198,49 @@
   outline-offset: 3px;
 }
 
+.admin-dashboard-shortcut {
+  position: fixed;
+  z-index: 20;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--border);
+  background: var(--accent-yellow);
+  box-shadow: 4px 4px 0 var(--theme-shadow);
+  color: var(--accent-yellow-foreground);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.admin-dashboard-shortcut:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+}
+
+.admin-dashboard-shortcut:focus-visible,
+.footer-admin-link:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+.footer-admin-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--foreground);
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard-shortcut:hover {
+    transform: none;
+  }
+}
+
 @media (max-width: 480px) {
   .coffee-product-image {
     border-radius: 30px;
@@ -635,9 +678,21 @@
 }
 
 @media (max-width: 520px) {
+  .site-nav {
+    gap: 0.4rem;
+  }
+
+  .site-brand {
+    gap: 0.35rem;
+  }
+
   .site-brand > span {
-    padding-inline: 0.5rem;
-    font-size: 0.95rem;
+    padding-inline: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .site-nav-actions {
+    gap: 0.4rem;
   }
 
   .menu-section {

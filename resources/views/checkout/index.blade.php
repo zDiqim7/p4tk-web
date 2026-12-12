@@ -23,16 +23,20 @@
                 <div class="checkout-summary">
                     <h2>Ringkasan pesanan</h2>
                     @foreach ($items as $item)
-                        <p>
-                            {{ $item['name'] }} × {{ $item['quantity'] }} —
-                            {{ $item['customization_summary'] }} —
-                            {{ match ($item['order_type'] ?? null) {
-                                'instant_pickup' => 'Pick-up',
-                                'instant_delivery' => 'Instant delivery',
-                                'expedited_shipping' => 'Pengiriman ekspedisi reguler',
-                                default => '',
-                            } }}
-                        </p>
+                        <article class="cart-item">
+                            <img src="{{ $item['image_url'] }}" alt="{{ $item['name'] }}" loading="lazy" onerror="this.onerror=null;this.src='{{ asset('assets/img/logo/coffee-cup.png') }}';">
+                            <div class="cart-item-details">
+                                <h2>{{ $item['name'] }} × {{ $item['quantity'] }}</h2>
+                                <p>{{ $item['customization_summary'] }}</p>
+                                <p>{{ match ($item['order_type'] ?? null) {
+                                    'instant_pickup' => 'Pick-up',
+                                    'instant_delivery' => 'Instant delivery',
+                                    'expedited_shipping' => 'Pengiriman ekspedisi reguler',
+                                    default => '',
+                                } }}</p>
+                                <p>Rp {{ number_format((float) $item['price'] * $item['quantity'], 0, ',', '.') }}</p>
+                            </div>
+                        </article>
                     @endforeach
                     <p class="cart-total">Subtotal: Rp {{ number_format($subtotal, 0, ',', '.') }}</p>
                 </div>

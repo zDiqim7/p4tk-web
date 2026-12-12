@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCheckoutRequest;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\CartItemImageResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -12,9 +13,11 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
+    public function __construct(private CartItemImageResolver $cartItemImageResolver) {}
+
     public function create(): View
     {
-        $cart = session('cart', []);
+        $cart = $this->cartItemImageResolver->resolve(session('cart', []));
         $items = collect($cart);
         $subtotal = $items->sum(
             fn (array $item): float => (float) $item['price'] * $item['quantity'],

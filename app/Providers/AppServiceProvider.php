@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Order;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('admin.layout', static function (ViewInstance $view): void {
+            $view->with(
+                'pendingOrderCount',
+                Order::query()->where('status', 'pending')->count(),
+            );
+        });
     }
 }

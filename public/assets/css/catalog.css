@@ -761,7 +761,8 @@
 }
 
 .option-group select,
-.option-group input[type='number'] {
+.option-group input[type='number'],
+.option-group textarea {
     width: 100%;
     min-height: 3rem;
     padding: 0.6rem 0.8rem;
@@ -770,6 +771,11 @@
     background: var(--catalog-card);
     color: inherit;
     font: inherit;
+}
+
+.option-group textarea {
+    min-height: 6rem;
+    resize: vertical;
 }
 
 .quantity-picker {
