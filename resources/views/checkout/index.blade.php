@@ -18,8 +18,9 @@
             <p class="cart-empty">Keranjangmu masih kosong.</p>
             <a class="catalog-primary-button cart-continue" href="{{ route('menu.index') }}">Jelajahi menu</a>
         @else
-            <form class="checkout-form" method="POST" action="{{ route('checkout.store') }}">
+            <form class="checkout-form" method="POST" action="{{ route('checkout.store') }}" data-submit-once>
                 @csrf
+                <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
                 <div class="checkout-summary">
                     <h2>Ringkasan pesanan</h2>
                     @foreach ($items as $item)
@@ -97,7 +98,11 @@
                 @error('cart')
                     <p class="catalog-error" role="alert">{{ $message }}</p>
                 @enderror
+                @error('idempotency_key')
+                    <p class="catalog-error" role="alert">{{ $message }}</p>
+                @enderror
                 <p class="checkout-notice">Checkout ini simulasi internal. Pembayaran online belum diaktifkan.</p>
+                <p class="form-submit-status" data-submit-status role="status" aria-live="polite"></p>
                 <button class="catalog-primary-button" type="submit">Buat pesanan</button>
             </form>
         @endif
