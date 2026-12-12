@@ -1,12 +1,12 @@
 # Kopisthetics Project Context
 
-Last verified: 2026-11-17
+Last verified: 2026-12-11
 
 ## Project purpose
 
-Kopisthetics is a Laravel coffee-shop storefront and staff-management app. Its main goal is to let customers browse ready-to-serve menu items and packaged products, customize items, place a simulated checkout order, and discover coffee profiles. Staff can manage catalog records and advance order statuses.
+Kopisthetics is a configurable digital catalog, online-ordering, and staff-management system. Customers browse menu items and packaged products, place simulated checkout orders, and discover coffee profiles. Staff manage catalog records and order statuses.
 
-The public experience uses Indonesian copy and a responsive Neobrutalism visual direction. Coffee product descriptions and tasting metadata follow the sample-data guidance in [PRODUCTS.md](./PRODUCTS.md), [MENU.md](./MENU.md). Those prices, ratings, origins, and reviews are design/demo data unless verified separately.
+The public experience uses Indonesian copy and a responsive Neobrutalism visual direction. Product descriptions and tasting metadata include simulated values; verify records before presenting prices, ratings, origins, or reviews as factual.
 
 ## Expect User flows
 
@@ -102,13 +102,14 @@ Relevant implementation:
 - `Product::image_url` resolves a public URL and returns a local placeholder for empty paths.
 - `ProductResource` exposes both `image_path` and `image_url`.
 - Catalog JavaScript and Blade templates render product images.
-- `ProductSeeder` currently defines eight menu/product records with object-key-style paths.
+- `ProductSeeder` defines 36 menu and product records with object-key-style paths.
 
 ### Storage status and known risks
 
-- The code and seed data use object keys, but this repository snapshot does not verify that those keys exist in the Supabase bucket.
-- The live database contents were not queried while writing this document. Old rows may still contain local paths; changing a seeder does not update the database until that seeder runs.
-- The seeder's object names must be checked against the actual bucket. The user-provided public URL confirms one example key, `menu/food/pancake.jpg`; it does not confirm the other keys.
+- The live database query on 2026-12-11 found 16 menu image keys and 3 product image keys; 17 coffee products had `image_path = NULL`.
+- A reversible data migration maps those 17 products temporarily to the three existing coffee package keys. Replace these mappings when product-specific bucket objects are verified and uploaded.
+- The migration was applied to the local development database; production has not been updated from this workspace.
+- Public bucket requests timed out during this session, so object availability and HTTP 200 responses remain unverified.
 - Keep `AWS_URL` as a bucket-level base URL. Do not put an individual filename in it.
 - After changing environment values, clear Laravel's cached configuration before testing.
 - Do not copy secrets, access keys, database passwords, or private environment values into documentation or chat.
@@ -128,10 +129,10 @@ Relevant implementation:
 
 ### Incomplete or requiring verification
 
-- Task 10 is not fully proven complete. Verify seeded object keys and database rows against real Supabase objects, then verify image requests in a browser.
-- The home showcase's menu cards query the database, but its product preview still uses a hardcoded array in `resources/views/components/menu.blade.php`.
+- Supabase object availability and HTTP responses still need verification; public bucket requests timed out during the latest audit.
+- Both menu and product showcase cards use database-backed collections and render each model's `image_url` in `resources/views/components/menu.blade.php`.
 - Product reviews have no dedicated model, table, or persisted review workflow in the current schema. The PDP reads optional review-shaped data; treat displayed ratings as simulation, not customer evidence.
-- The current `ProductSeeder` contains eight records. `PRODUCTS.md` describes a larger sample catalog and is guidance, not proof that all entries are seeded.
+- The backfill migration updates only the 17 listed coffee products whose image path is still null.
 - Admin product forms currently accept an image path. Confirm upload behavior before assuming files are uploaded to Supabase.
 - Run `php artisan test` for a broad baseline when needed. Focused feature tests cover public pages, catalog APIs, cart, checkout, and admin flows.
 
@@ -140,10 +141,6 @@ Relevant implementation:
 Read these before changing project behavior:
 
 - [AGENTS.md](../AGENTS.md) for project constraints, coding conventions, and verification rules.
-- [TASK.md](./TASK.md) for task acceptance criteria and roadmap.
-- [PRODUCTS.md](./PRODUCTS.md) for simulated coffee-product content and metadata.
 - `routes/web.php`, `routes/api.php`, models, requests, and tests for actual behavior.
 
-The roadmap marks Tasks 1-9 done, Task 10 active, and Task 11 as subsequent admin-panel work. Confirm current implementation and tests rather than treating roadmap labels as verification.
-
-At the time this document was written, the worktree contained many existing uncommitted changes. Inspect `git status` before editing, preserve unrelated work, and do not assume all current files are committed or deployed.
+The database and application code are the sources of truth for current behavior. Treat plans and sample content as proposals until the code, data, and relevant tests confirm them.
