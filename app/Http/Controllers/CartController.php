@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCartItemRequest;
 use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\Product;
+use App\Support\CartItemImageResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,15 +15,11 @@ use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
-    private const array ADD_ONS = [
-        'extra_shot' => ['label' => 'Extra shot', 'price' => 8000],
-        'oat_milk' => ['label' => 'Oat milk', 'price' => 7000],
-        'extra_topping' => ['label' => 'Extra topping', 'price' => 5000],
-    ];
+    public function __construct(private CartItemImageResolver $cartItemImageResolver) {}
 
     public function index(): View
     {
-        $items = session('cart', []);
+        $items = $this->cartItemImageResolver->resolve(session('cart', []));
 
         return view('cart.index', [
             'items' => $items,
@@ -41,8 +38,10 @@ class CartController extends Controller
     {
         $validated = $request->validated();
         $product = Product::query()
+            ->with('category')
             ->where('is_available', true)
             ->findOrFail($validated['product_id']);
+        $optionSchema = $product->category->option_schema ?? [];
 
         $expectedOrderTypes = $product->catalog_type === 'menu'
             ? ['instant_pickup', 'instant_delivery']
@@ -68,27 +67,16 @@ class CartController extends Controller
             );
         }
 
-        $customizationRules = $product->catalog_type === 'menu'
-            ? [
-                'temperature' => ['required', Rule::in(['hot', 'cold'])],
-                'sugar_level' => ['required', Rule::in(['none', 'low', 'regular', 'high'])],
-                'add_ons' => ['sometimes', 'array', 'max:3'],
-                'add_ons.*' => ['distinct', Rule::in(array_keys(self::ADD_ONS))],
-            ]
-            : [
-                'grind_size' => ['required', Rule::in(['whole_bean', 'coarse', 'fine'])],
-                'pack_size' => ['required', Rule::in(['250g', '1kg'])],
-            ];
-
         $customization = Validator::make(
             ['customization' => $validated['customization']],
-            collect($customizationRules)
-                ->mapWithKeys(fn (array $rules, string $field): array => ["customization.{$field}" => $rules])
-                ->all(),
+            $this->customizationRules($optionSchema),
+            $this->customizationMessages($optionSchema),
         )->validate()['customization'];
 
-        if (isset($customization['add_ons'])) {
-            sort($customization['add_ons']);
+        foreach ($optionSchema as $option) {
+            if (($option['type'] ?? null) === 'checkbox' && isset($customization[$option['key']])) {
+                sort($customization[$option['key']]);
+            }
         }
 
         $itemKey = hash('sha256', json_encode([
@@ -109,11 +97,7 @@ class CartController extends Controller
         if (isset($cart[$itemKey])) {
             $cart[$itemKey]['quantity'] = $quantity;
         } else {
-            $unitPrice = (float) $product->price;
-
-            foreach ($customization['add_ons'] ?? [] as $addOn) {
-                $unitPrice += self::ADD_ONS[$addOn]['price'];
-            }
+            $unitPrice = (float) $product->price + $this->customizationPrice($optionSchema, $customization);
 
             $cart[$itemKey] = [
                 'product_id' => $product->id,
@@ -124,7 +108,7 @@ class CartController extends Controller
                 'price' => $unitPrice,
                 'quantity' => $validated['quantity'],
                 'customization' => $customization,
-                'customization_summary' => $this->customizationSummary($product->catalog_type, $customization),
+                'customization_summary' => $this->customizationSummary($optionSchema, $customization),
             ];
         }
 
@@ -182,11 +166,13 @@ class CartController extends Controller
      */
     private function cartData(array $cart): array
     {
+        $cart = $this->cartItemImageResolver->resolve($cart);
         $items = collect($cart)
             ->map(fn (array $item, string $key): array => [
                 'key' => $key,
                 'name' => $item['name'],
                 'image_path' => $item['image_path'],
+                'image_url' => $item['image_url'],
                 'price' => (float) $item['price'],
                 'quantity' => (int) $item['quantity'],
                 'customization_summary' => $item['customization_summary'],
@@ -207,22 +193,134 @@ class CartController extends Controller
     /**
      * @param  array<string, mixed>  $options
      */
-    private function customizationSummary(string $catalogType, array $options): string
+    private function customizationRules(array $optionSchema): array
     {
-        if ($catalogType === 'product') {
-            return sprintf(
-                '%s / %s',
-                $options['pack_size'],
-                str_replace('_', ' ', $options['grind_size']),
-            );
+        $optionKeys = array_column($optionSchema, 'key');
+        $rules = [
+            'customization' => [
+                'required',
+                $optionKeys === [] ? 'array' : 'array:'.implode(',', $optionKeys),
+            ],
+        ];
+
+        foreach ($optionSchema as $option) {
+            $field = 'customization.'.$option['key'];
+            $required = ($option['required'] ?? false) ? 'required' : 'sometimes';
+            $values = array_column($option['options'] ?? [], 'value');
+
+            if (in_array($option['type'], ['radio', 'select'], true)) {
+                $rules[$field] = [$required, 'string', Rule::in($values)];
+            } elseif ($option['type'] === 'checkbox') {
+                $rules[$field] = [
+                    $required,
+                    'array',
+                    'max:'.count($values),
+                ];
+                $rules[$field.'.*'] = ['string', 'distinct', Rule::in($values)];
+            } elseif ($option['type'] === 'textarea') {
+                $rules[$field] = [
+                    $required,
+                    'nullable',
+                    'string',
+                    'max:'.($option['max'] ?? 160),
+                ];
+            }
         }
 
-        $addOns = collect($options['add_ons'] ?? [])
-            ->map(fn (string $addOn): string => self::ADD_ONS[$addOn]['label']);
+        return $rules;
+    }
 
-        $summary = ucfirst($options['temperature']).' / Gula '.ucfirst($options['sugar_level']);
+    /**
+     * @param  array<int, array<string, mixed>>  $optionSchema
+     * @return array<string, string>
+     */
+    private function customizationMessages(array $optionSchema): array
+    {
+        $messages = [
+            'customization.required' => 'Pilih opsi untuk item ini.',
+            'customization.array' => 'Opsi yang dipilih tidak sesuai dengan kategori item.',
+        ];
 
-        return $summary.($addOns->isNotEmpty() ? ' / '.$addOns->join(', ') : '');
+        foreach ($optionSchema as $option) {
+            $field = 'customization.'.$option['key'];
+            $label = strtolower($option['label']);
+
+            $messages[$field.'.required'] = 'Pilih '.$label.'.';
+            $messages[$field.'.in'] = 'Pilihan '.$label.' tidak tersedia.';
+            $messages[$field.'.array'] = 'Format '.$label.' tidak valid.';
+            $messages[$field.'.*.distinct'] = 'Pilihan '.$label.' tidak boleh berulang.';
+            $messages[$field.'.*.in'] = 'Pilihan '.$label.' tidak tersedia.';
+
+            if ($option['type'] === 'textarea') {
+                $messages[$field.'.max'] = 'Catatan penyajian maksimal '.($option['max'] ?? 160).' karakter.';
+            }
+        }
+
+        return $messages;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $optionSchema
+     * @param  array<string, mixed>  $customization
+     */
+    private function customizationPrice(array $optionSchema, array $customization): float
+    {
+        $price = 0.0;
+
+        foreach ($optionSchema as $option) {
+            if (! array_key_exists($option['key'], $customization)) {
+                continue;
+            }
+
+            $selectedValues = is_array($customization[$option['key']])
+                ? $customization[$option['key']]
+                : [$customization[$option['key']]];
+
+            foreach ($option['options'] ?? [] as $choice) {
+                if (in_array($choice['value'], $selectedValues, true)) {
+                    $price += (float) ($choice['price'] ?? 0);
+                }
+            }
+        }
+
+        return $price;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $optionSchema
+     * @param  array<string, mixed>  $customization
+     */
+    private function customizationSummary(array $optionSchema, array $customization): string
+    {
+        $summary = [];
+
+        foreach ($optionSchema as $option) {
+            if (! array_key_exists($option['key'], $customization)) {
+                continue;
+            }
+
+            $value = $customization[$option['key']];
+
+            if ($option['type'] === 'textarea') {
+                if (trim((string) $value) !== '') {
+                    $summary[] = $option['label'].': '.trim((string) $value);
+                }
+
+                continue;
+            }
+
+            $selectedValues = is_array($value) ? $value : [$value];
+            $labels = collect($option['options'] ?? [])
+                ->filter(fn (array $choice): bool => in_array($choice['value'], $selectedValues, true))
+                ->pluck('label')
+                ->all();
+
+            if ($labels !== []) {
+                $summary[] = $option['label'].': '.implode(', ', $labels);
+            }
+        }
+
+        return implode(' / ', $summary);
     }
 
     private function invalidCartRequest(

@@ -18,9 +18,14 @@
             <div class="product-detail-content">
                 <span class="catalog-eyebrow">{{ $product->category->name }}</span>
                 <h1>{{ $product->name }}</h1>
+                @php
+                    $optionSchema = $product->category->option_schema ?? [];
+                @endphp
                 <div class="product-detail-price-row">
                     <p class="product-detail-price">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</p>
-                    <span class="product-detail-tag">Fresh roasted</span>
+                    @if ($product->category->badge_label)
+                        <span class="product-detail-tag">{{ $product->category->badge_label }}</span>
+                    @endif
                 </div>
                 @if ($product->description)
                     <p class="product-detail-description">{{ $product->description }}</p>
@@ -39,54 +44,108 @@
                         </div>
                     </div>
 
+                    @foreach ($optionSchema as $option)
+                        @php
+                            $optionKey = $option['key'];
+                            $optionType = $option['type'];
+                            $choices = $option['options'] ?? [];
+                            $isRequired = $option['required'] ?? false;
+                            $defaultChoice = $choices[0]['value'] ?? '';
+                            $selectedValue = old('customization.'.$optionKey, $option['default'] ?? $defaultChoice);
+                            $selectedValues = old('customization.'.$optionKey, []);
+                            $selectedValues = is_array($selectedValues) ? $selectedValues : [];
+                        @endphp
+
+                        @if ($optionType === 'radio')
+                            <fieldset class="option-group option-choice-group">
+                                <legend>{{ $option['label'] }}</legend>
+                                <div class="option-choice-list">
+                                    @foreach ($choices as $choice)
+                                        <label class="option-choice-card">
+                                            <input
+                                                class="option-choice-input"
+                                                type="radio"
+                                                name="customization[{{ $optionKey }}]"
+                                                value="{{ $choice['value'] }}"
+                                                @checked($selectedValue === $choice['value'])
+                                                @required($isRequired)
+                                            >
+                                            <span>{{ $choice['label'] }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        @elseif ($optionType === 'select')
+                            <div class="option-group">
+                                <label for="customization-{{ $optionKey }}">{{ $option['label'] }}</label>
+                                <div class="custom-select">
+                                    <select
+                                        id="customization-{{ $optionKey }}"
+                                        name="customization[{{ $optionKey }}]"
+                                        @required($isRequired)
+                                    >
+                                        @foreach ($choices as $choice)
+                                            <option value="{{ $choice['value'] }}" @selected($selectedValue === $choice['value'])>
+                                                {{ $choice['label'] }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <x-select-chevron />
+                                </div>
+                            </div>
+                        @elseif ($optionType === 'checkbox')
+                            <fieldset class="option-group">
+                                <legend>{{ $option['label'] }}</legend>
+                                @foreach ($choices as $choice)
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            name="customization[{{ $optionKey }}][]"
+                                            value="{{ $choice['value'] }}"
+                                            @checked(in_array($choice['value'], $selectedValues, true))
+                                        >
+                                        {{ $choice['label'] }}
+                                        @if (($choice['price'] ?? 0) > 0)
+                                            (+Rp {{ number_format($choice['price'], 0, ',', '.') }})
+                                        @endif
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                        @elseif ($optionType === 'textarea')
+                            <div class="option-group">
+                                <label for="customization-{{ $optionKey }}">{{ $option['label'] }}</label>
+                                <textarea
+                                    id="customization-{{ $optionKey }}"
+                                    name="customization[{{ $optionKey }}]"
+                                    maxlength="{{ $option['max'] ?? 160 }}"
+                                    @required($isRequired)
+                                >{{ old('customization.'.$optionKey) }}</textarea>
+                            </div>
+                        @endif
+
+                        @foreach ($errors->getMessages() as $errorKey => $messages)
+                            @if (str_starts_with($errorKey, 'customization.'.$optionKey))
+                                <p class="catalog-error" role="alert">{{ $messages[0] }}</p>
+                            @endif
+                        @endforeach
+                    @endforeach
+
                     @if ($product->catalog_type === 'product')
-                        <fieldset class="option-group option-choice-group">
-                            <legend>Grind size</legend>
-                            <div class="option-choice-list">
-                                @foreach ([
-                                    'whole_bean' => 'Whole bean',
-                                    'coarse' => 'Coarse',
-                                    'fine' => 'Fine',
-                                ] as $value => $label)
-                                    <label class="option-choice-card">
-                                        <input
-                                            class="option-choice-input"
-                                            type="radio"
-                                            name="customization[grind_size]"
-                                            value="{{ $value }}"
-                                            @checked(old('customization.grind_size', 'whole_bean') === $value)
-                                            required
-                                        >
-                                        <span>{{ $label }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </fieldset>
-
-                        <fieldset class="option-group option-choice-group">
-                            <legend>Pack size</legend>
-                            <div class="option-choice-list">
-                                @foreach ([
-                                    '250g' => '250 g',
-                                    '1kg' => '1 kg',
-                                ] as $value => $label)
-                                    <label class="option-choice-card">
-                                        <input
-                                            class="option-choice-input"
-                                            type="radio"
-                                            name="customization[pack_size]"
-                                            value="{{ $value }}"
-                                            @checked(old('customization.pack_size', '250g') === $value)
-                                            required
-                                        >
-                                        <span>{{ $label }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </fieldset>
-
                         <input type="hidden" name="order_type" value="expedited_shipping">
+                    @else
+                        <div class="option-group">
+                            <label for="order-type">Metode Pemenuhan</label>
+                            <div class="custom-select">
+                                <select id="order-type" name="order_type" required>
+                                    <option value="instant_pickup" @selected(old('order_type', 'instant_pickup') === 'instant_pickup')>Ambil di Tempat</option>
+                                    <option value="instant_delivery" @selected(old('order_type') === 'instant_delivery')>Antar Instan</option>
+                                </select>
+                                <x-select-chevron />
+                            </div>
+                        </div>
+                    @endif
 
+                    @if ($product->category->slug === 'biji-kopi')
                         @php
                             $roast = $product->catalog_attributes['roast_level'] ?? 'Medium';
                             $roastValue = match ($roast) {
@@ -95,27 +154,25 @@
                                 'Dark' => 85,
                                 default => 50,
                             };
-                            $flavors = array_filter([
-                                $product->catalog_attributes['coffee_tastes_like'] ?? 'Citrus',
-                                'Cherry',
-                                'Caramel',
-                            ], fn ($item) => ! empty($item));
+                            $flavors = array_values(array_unique(array_filter(array_map(
+                                'trim',
+                                explode(',', $product->catalog_attributes['coffee_tastes_like'] ?? 'Citrus, Cherry, Caramel'),
+                            ))));
                             $origin = $product->catalog_attributes['origin'] ?? 'Indonesia';
                             $process = $product->catalog_attributes['process'] ?? 'Washed';
                             $elevation = $product->catalog_attributes['elevation'] ?? '1200-1600m';
                             $subRegion = $product->catalog_attributes['sub_region'] ?? 'Toraja';
-                            $region = $product->catalog_attributes['region'] ?? 'Sulawesi';
                         @endphp
 
                         <section class="product-specs-block" aria-label="Metadata produk kopi">
                             <div class="spec-section-header">
-                                <h2>Roast level</h2>
+                                <h2>Tingkat Sangrai</h2>
                             </div>
                             <div class="roast-meter" aria-label="Tingkat sangrai {{ $roast }}">
                                 <div class="roast-meter-labels">
-                                    <span>Light</span>
+                                    <span>Terang</span>
                                     <span>{{ $roast }}</span>
-                                    <span>Dark</span>
+                                    <span>Gelap</span>
                                 </div>
                                 <div class="roast-meter-track">
                                     <div class="roast-meter-fill" style="width: {{ $roastValue }}%"></div>
@@ -123,7 +180,7 @@
                             </div>
 
                             <div class="spec-section-header">
-                                <h2>Flavor profile</h2>
+                                <h2>Profil Rasa</h2>
                             </div>
                             <div class="flavor-grid">
                                 @foreach ($flavors as $flavor)
@@ -135,80 +192,27 @@
                             </div>
 
                             <div class="spec-section-header">
-                                <h2>Origin & process</h2>
+                                <h2>Asal & Proses</h2>
                             </div>
                             <div class="origin-grid">
                                 <div class="origin-item">
-                                    <span class="origin-label">Country of Origin</span>
+                                    <span class="origin-label">Negara Asal</span>
                                     <strong>{{ $origin }}</strong>
                                 </div>
                                 <div class="origin-item">
-                                    <span class="origin-label">Process</span>
+                                    <span class="origin-label">Proses</span>
                                     <strong>{{ $process }}</strong>
                                 </div>
                                 <div class="origin-item">
-                                    <span class="origin-label">Elevation</span>
+                                    <span class="origin-label">Ketinggian</span>
                                     <strong>{{ $elevation }}</strong>
                                 </div>
                                 <div class="origin-item">
-                                    <span class="origin-label">Sub Region</span>
-                                    <strong>{{ $subRegion }}</strong>
+                                    <span class="origin-label">Subwilayah</span>
+                                    <strong>{{ $product->catalog_attributes['sub_region'] ?? 'Toraja' }}</strong>
                                 </div>
                             </div>
                         </section>
-                    @else
-                        <fieldset class="option-group option-choice-group">
-                            <legend>Temperature</legend>
-                            <div class="option-choice-list">
-                                @foreach ([
-                                    'hot' => 'Hot',
-                                    'cold' => 'Cold',
-                                ] as $value => $label)
-                                    <label class="option-choice-card">
-                                        <input
-                                            class="option-choice-input"
-                                            type="radio"
-                                            name="customization[temperature]"
-                                            value="{{ $value }}"
-                                            @checked(old('customization.temperature', 'hot') === $value)
-                                            required
-                                        >
-                                        <span>{{ $label }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </fieldset>
-
-                        <div class="option-group">
-                            <label for="sugar-level">Sugar level</label>
-                            <div class="custom-select">
-                                <select id="sugar-level" name="customization[sugar_level]" required>
-                                    <option value="none">No sugar</option>
-                                    <option value="low">Low</option>
-                                    <option value="regular" @selected(old('customization.sugar_level', 'regular') === 'regular')>Regular</option>
-                                    <option value="high">High</option>
-                                </select>
-                                <x-select-chevron />
-                            </div>
-                        </div>
-
-                        <fieldset class="option-group">
-                            <legend>Add-ons</legend>
-                            <label><input type="checkbox" name="customization[add_ons][]" value="extra_shot"> Extra shot (+Rp 8.000)</label>
-                            <label><input type="checkbox" name="customization[add_ons][]" value="oat_milk"> Oat milk (+Rp 7.000)</label>
-                            <label><input type="checkbox" name="customization[add_ons][]" value="extra_topping"> Extra topping (+Rp 5.000)</label>
-                        </fieldset>
-
-                        <div class="option-group">
-                            <label for="order-type">Tipe pemenuhan</label>
-                            <div class="custom-select">
-                                <select id="order-type" name="order_type" required>
-                                    <option value="instant_pickup" @selected(old('order_type', 'instant_pickup') === 'instant_pickup')>Pick-up</option>
-                                    <option value="instant_delivery" @selected(old('order_type') === 'instant_delivery')>Instant delivery</option>
-                                </select>
-                                <x-select-chevron />
-                            </div>
-                        </div>
                     @endif
 
                     @error('customization')

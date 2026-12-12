@@ -64,30 +64,20 @@
 
             card.className = 'cart-drawer-item';
 
-            const imageSource = item.image_url || item.image_path || '';
-
-            if (imageSource) {
-                const isAbsolute = /^https?:\/\//i.test(imageSource);
-                const imageUrl = isAbsolute ? imageSource : new URL(imageSource, window.location.origin).href;
-                const image = document.createElement('img');
-
-                image.className = 'cart-drawer-item-image';
-                image.src = imageUrl;
-                image.alt = item.name;
-                image.loading = 'lazy';
-                image.onerror = () => {
-                    image.src = '/assets/img/logo/coffee-cup.png';
-                };
-                card.append(image);
+            if (typeof item.image_url !== 'string' || item.image_url === '') {
+                throw new Error('URL gambar item tidak tersedia.');
             }
 
-            if (card.childElementCount === 0) {
-                const placeholder = document.createElement('span');
-                placeholder.className = 'cart-drawer-item-placeholder';
-                placeholder.setAttribute('aria-hidden', 'true');
-                placeholder.textContent = 'K';
-                card.append(placeholder);
-            }
+            const image = document.createElement('img');
+            image.className = 'cart-drawer-item-image';
+            image.src = item.image_url;
+            image.alt = item.name;
+            image.loading = 'lazy';
+            image.onerror = () => {
+                image.onerror = null;
+                image.src = '/assets/img/logo/coffee-cup.png';
+            };
+            card.append(image);
 
             details.className = 'cart-drawer-item-details';
             title.textContent = item.name;
