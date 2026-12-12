@@ -17,6 +17,7 @@
 !/docs/
 /docs/*
 !/docs/CONTEXT.md
+/database/backup/
 /docs/plan/
 /auth.json
 /node_modules
