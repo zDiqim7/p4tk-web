@@ -92,6 +92,24 @@ body.admin-page {
     letter-spacing: 0.14em;
 }
 
+.auth-brand-copy {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.auth-brand-copy strong {
+    font-weight: 900;
+}
+
+.auth-brand-copy small {
+    max-width: 18rem;
+    color: var(--admin-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
+}
+
 .auth-card {
     position: relative;
     z-index: 1;
@@ -360,17 +378,20 @@ body.admin-page {
 }
 
 .admin-brand {
+    display: grid;
+    gap: 0.2rem;
     font-weight: 900;
     text-decoration: none;
 }
 
-.admin-brand span {
-    margin-left: 0.4rem;
-    padding: 0.2rem 0.4rem;
-    border: 1px solid var(--admin-ink);
-    background: var(--admin-accent-light);
-    font-size: 0.65rem;
-    letter-spacing: 0.1em;
+.admin-brand strong {
+    font-size: 1.05rem;
+}
+
+.admin-brand small {
+    color: var(--admin-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
 }
 
 .admin-header nav {
@@ -397,6 +418,13 @@ body.admin-page {
 
 .admin-content a {
     font-weight: 700;
+}
+
+.admin-content :is(a, button, input, select, textarea):focus-visible,
+.admin-header a:focus-visible,
+.admin-header button:focus-visible {
+    outline: 3px solid var(--admin-ink);
+    outline-offset: 3px;
 }
 
 .admin-content table {
@@ -464,7 +492,7 @@ body.admin-page {
     gap: 0.8rem;
 }
 
-.admin-content form:not(.auth-form):has(button[type='submit']) {
+.admin-content form:not(.auth-form):not(.admin-settings-form):has(button[type='submit']) {
     width: fit-content;
 }
 
@@ -484,6 +512,100 @@ body.admin-page {
 
 .admin-button-secondary {
     background: white;
+}
+
+.admin-settings-form {
+    width: 100%;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: var(--admin-border);
+    background: var(--admin-card);
+    box-shadow: 5px 5px 0 var(--admin-ink);
+}
+
+.admin-field {
+    display: grid;
+    min-width: 0;
+    gap: 0.4rem;
+}
+
+.admin-field label,
+.admin-social-fields legend {
+    font-weight: 800;
+}
+
+.admin-field-error {
+    margin: 0;
+    color: var(--admin-danger);
+    font-weight: 700;
+}
+
+.admin-social-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 2px solid var(--admin-ink);
+}
+
+.admin-social-fields legend {
+    padding-inline: 0.35rem;
+}
+
+.admin-customer-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-customer-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: var(--admin-border);
+    background: var(--admin-card);
+    box-shadow: 4px 4px 0 var(--admin-ink);
+}
+
+.admin-customer-card h2,
+.admin-customer-card p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-customer-card h2 {
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.admin-customer-card p {
+    margin-top: 0.35rem;
+    color: var(--admin-muted);
+}
+
+.admin-customer-card dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+}
+
+.admin-customer-card dt {
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+}
+
+.admin-customer-card dd {
+    margin: 0.2rem 0 0;
+    font-weight: 800;
+}
+
+.admin-loading-state {
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--admin-ink);
+    background: var(--admin-accent-light);
+    font-weight: 800;
 }
 
 .admin-flash {
@@ -892,6 +1014,18 @@ body.admin-page {
     .admin-header nav {
         order: 1;
         width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .admin-header nav a {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        padding: 0.4rem 0.55rem;
+        border: 1px solid var(--admin-ink);
+        overflow-wrap: anywhere;
     }
 
     .admin-content {
@@ -918,6 +1052,12 @@ body.admin-page {
     }
 
     .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-social-fields,
+    .admin-customer-card,
+    .admin-customer-card dl {
         grid-template-columns: minmax(0, 1fr);
     }
 }

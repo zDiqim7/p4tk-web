@@ -345,7 +345,7 @@ class CatalogCrudTest extends TestCase
         $this->get(route('admin.login'))
             ->assertOk()
             ->assertSee('assets/css/admin.css', false)
-            ->assertSee('Kembali ke Kopisthetics / Home')
+            ->assertSee('Kembali ke Kopisthetics')
             ->assertSee(route('home'), false)
             ->assertSee('Ingat Saya')
             ->assertSee('name="remember"', false)

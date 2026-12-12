@@ -1,25 +1,28 @@
 @extends('admin.layout')
 
-@section('title', 'Login Admin')
+@section('title', 'Masuk Petugas')
 @section('body-class', 'admin-page admin-login-page')
 
 @section('content')
     <main class="auth-layout">
-        <a class="auth-brand" href="{{ route('home') }}" aria-label="Kopisthetics - kembali ke Home">
-            <span class="auth-brand-mark" aria-hidden="true">K</span>
-            <span>Kopisthetics <small>ADMIN PANEL</small></span>
+        <a class="auth-brand" href="{{ route('home') }}" aria-label="Kembali ke beranda">
+            <span class="auth-brand-mark" aria-hidden="true">AP</span>
+            <span class="auth-brand-copy">
+                <strong>Panel Petugas</strong>
+                <small>Pengelolaan Operasional Bisnis</small>
+            </span>
         </a>
 
         <section class="auth-card" aria-labelledby="login-title">
             <div class="auth-card-heading">
-                <span class="auth-eyebrow">RUANG ADMIN</span>
+                <span class="auth-eyebrow">AKSES PETUGAS</span>
                 <h1 id="login-title">Masuk</h1>
-                <p>Masuk untuk mengelola katalog Kopisthetics.</p>
+                <p>Masuk untuk mengelola pesanan, katalog, dan pengaturan bisnis.</p>
             </div>
 
             @if ($errors->any())
                 <div class="auth-error-banner" role="alert" aria-labelledby="login-error-title">
-                    <strong id="login-error-title">Login gagal</strong>
+                    <strong id="login-error-title">Gagal masuk</strong>
                     <ul>
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -55,7 +58,7 @@
                             id="password"
                             name="password"
                             type="password"
-                            placeholder="Password"
+                            placeholder="Kata sandi"
                             required
                             autocomplete="current-password"
                             @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
@@ -65,7 +68,7 @@
                             type="button"
                             data-password-toggle
                             aria-controls="password"
-                            aria-label="Tampilkan password"
+                            aria-label="Tampilkan kata sandi"
                             aria-pressed="false"
                         >Tampilkan</button>
                     </div>
@@ -93,14 +96,14 @@
                     const isVisible = passwordInput.type === 'password';
                     passwordInput.type = isVisible ? 'text' : 'password';
                     passwordToggle.setAttribute('aria-pressed', String(isVisible));
-                    passwordToggle.setAttribute('aria-label', `${isVisible ? 'Sembunyikan' : 'Tampilkan'} password`);
+                    passwordToggle.setAttribute('aria-label', `${isVisible ? 'Sembunyikan' : 'Tampilkan'} kata sandi`);
                     passwordToggle.textContent = isVisible ? 'Sembunyikan' : 'Tampilkan';
                 });
             </script>
 
             <a class="auth-home-link" href="{{ route('home') }}">
                 <span aria-hidden="true">←</span>
-                Kembali ke Kopisthetics / Home
+                Kembali ke Kopisthetics
             </a>
         </section>
 
