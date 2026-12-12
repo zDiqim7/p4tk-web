@@ -25,12 +25,15 @@
     </div>
 
     <!-- Konten Kanan -->
-    <div class="fade-up relative mx-auto w-full max-w-xl">
+    <div class="fade-up hero-visual relative mx-auto w-full max-w-xl">
       <div class="absolute inset-3 translate-x-3 translate-y-3 border-2 border-black bg-[var(--primary)]"></div>
+      <x-decor.starburst class="hero-decoration hero-decoration-burst text-[var(--primary)]" />
+      <x-decor.four-point-star class="hero-decoration hero-decoration-star text-[var(--accent-yellow)]" />
+      <x-decor.geometric-sparkle class="hero-decoration hero-decoration-sparkle text-[var(--accent-pink)]" />
       <img
         src="{{ asset('assets/img/main-1.jpg') }}"
         alt="Cangkir kopi di atas biji kopi"
-        class="relative aspect-[4/3] w-full border-2 border-black object-cover shadow-[5px_5px_0_0_#000]"
+        class="relative z-10 aspect-[4/3] w-full border-2 border-black object-cover shadow-[5px_5px_0_0_#000]"
       >
     </div>
   </section>

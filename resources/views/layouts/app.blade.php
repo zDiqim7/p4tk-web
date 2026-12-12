@@ -16,7 +16,7 @@
     @stack('styles')
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
-    <link rel="icon" type="image/png" href="{{ asset('assets/img/logo/cup.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/img/logo/madoka.png') }}">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
@@ -35,6 +35,7 @@
     <script src="{{ asset('assets/js/render.js') }}"></script>
     <script src="{{ asset('assets/js/ui.js') }}" defer></script>
     <script src="{{ asset('assets/js/cart.js') }}" defer></script>
+    <script src="{{ asset('assets/js/form-submit.js') }}" defer></script>
     <script src="{{ asset('assets/js/scroll-reveal.js') }}" defer></script>
     @stack('scripts')
     <script>

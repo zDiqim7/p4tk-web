@@ -53,10 +53,24 @@ class PublicPagesTest extends TestCase
                 ->assertSee('href="'.route('about').'"', false)
                 ->assertSee('data-cart-open', false)
                 ->assertSee('id="cart-drawer"', false)
-                ->assertSee('Pabrika Tuman Ltd.')
+                ->assertSee('Kopisthetics')
                 ->assertSee('Portal Petugas')
                 ->assertSee('href="'.route('admin.login').'"', false);
         }
+    }
+
+    public function test_home_contact_links_and_geometric_decorations_use_configured_data(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('tel:+6289523500198', false)
+            ->assertSee('https://wa.me/6289523500198', false)
+            ->assertSee('mailto:halo@kopisthetics.id', false)
+            ->assertSee('https://maps.google.com/?q=Jakarta+Timur', false)
+            ->assertDontSee('aria-label="Media sosial"', false)
+            ->assertSee('aria-hidden="true"', false)
+            ->assertSee('pointer-events-none', false)
+            ->assertDontSee('href="#"', false);
     }
 
     public function test_admin_dashboard_shortcut_is_only_shown_to_admin_users(): void
