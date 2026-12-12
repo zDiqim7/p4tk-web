@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
+use Database\Seeders\CategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -152,9 +153,10 @@ class CatalogCrudTest extends TestCase
     public function test_admin_can_upload_product_image_and_filter_catalog(): void
     {
         Storage::fake('s3');
+        $this->seed(CategorySeeder::class);
         $admin = User::factory()->admin()->create();
-        $coffee = Category::factory()->create(['name' => 'Kopi']);
-        $snack = Category::factory()->create(['name' => 'Camilan']);
+        $coffee = Category::query()->where('slug', 'minuman')->firstOrFail();
+        $snack = Category::query()->where('slug', 'camilan')->firstOrFail();
 
         $this->actingAs($admin)
             ->post(route('admin.products.store'), [
@@ -174,7 +176,7 @@ class CatalogCrudTest extends TestCase
             ->assertRedirect(route('admin.products.index'));
 
         $product = Product::query()->where('slug', 'latte-pilihan')->firstOrFail();
-        $this->assertStringStartsWith('menu/', (string) $product->image_path);
+        $this->assertStringStartsWith('menu/drinks/', (string) $product->image_path);
         Storage::disk('s3')->assertExists((string) $product->image_path);
 
         Product::factory()->for($snack)->create(['name' => 'Roti Cokelat', 'catalog_type' => 'menu']);
@@ -184,6 +186,98 @@ class CatalogCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Latte Pilihan')
             ->assertDontSee('Roti Cokelat');
+    }
+
+    public function test_admin_uploads_images_to_category_specific_directories(): void
+    {
+        Storage::fake('s3');
+        $this->seed(CategorySeeder::class);
+        $admin = User::factory()->admin()->create();
+        $uploads = [
+            ['category' => 'minuman', 'catalog_type' => 'menu', 'prefix' => 'menu/drinks/'],
+            ['category' => 'makanan', 'catalog_type' => 'menu', 'prefix' => 'menu/food/'],
+            ['category' => 'camilan', 'catalog_type' => 'menu', 'prefix' => 'menu/food/'],
+            ['category' => 'biji-kopi', 'catalog_type' => 'product', 'prefix' => 'products/coffee-beans/'],
+            ['category' => 'merchandise', 'catalog_type' => 'product', 'prefix' => 'products/merchandise/'],
+        ];
+
+        foreach ($uploads as $index => $upload) {
+            $category = Category::query()->where('slug', $upload['category'])->firstOrFail();
+            $slug = 'uploaded-image-'.$index;
+
+            $this->actingAs($admin)
+                ->post(route('admin.products.store'), [
+                    'category_id' => $category->id,
+                    'catalog_type' => $upload['catalog_type'],
+                    'name' => 'Gambar Baru '.$index,
+                    'slug' => $slug,
+                    'description' => 'Gambar katalog.',
+                    'price' => '26000',
+                    'is_available' => '1',
+                    'image' => UploadedFile::fake()->createWithContent(
+                        'catalog-'.$index.'.png',
+                        base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true),
+                    ),
+                ])
+                ->assertRedirect(route('admin.products.index'));
+
+            $product = Product::query()->where('slug', $slug)->firstOrFail();
+
+            $this->assertStringStartsWith($upload['prefix'], (string) $product->image_path);
+            Storage::disk('s3')->assertExists((string) $product->image_path);
+        }
+    }
+
+    public function test_admin_keeps_shared_image_until_last_product_reference_is_removed(): void
+    {
+        Storage::fake('s3');
+        $admin = User::factory()->admin()->create();
+        $category = Category::factory()->create(['slug' => 'biji-kopi']);
+        $sharedPath = 'products/coffee-beans/shared-image.jpg';
+        Storage::disk('s3')->put($sharedPath, 'shared image');
+
+        $product = Product::factory()->for($category)->create([
+            'catalog_type' => 'product',
+            'image_path' => $sharedPath,
+        ]);
+        $otherProduct = Product::factory()->for($category)->create([
+            'catalog_type' => 'product',
+            'image_path' => $sharedPath,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.products.update', $product), [
+                'category_id' => $category->id,
+                'catalog_type' => 'product',
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'description' => $product->description,
+                'price' => $product->price,
+                'is_available' => '1',
+                'image' => UploadedFile::fake()->createWithContent(
+                    'replacement.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true),
+                ),
+            ])
+            ->assertRedirect(route('admin.products.index'));
+
+        Storage::disk('s3')->assertExists($sharedPath);
+        $newPath = $product->fresh()->image_path;
+        $this->assertNotSame($sharedPath, $newPath);
+        Storage::disk('s3')->assertExists($newPath);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.products.destroy', $product))
+            ->assertRedirect(route('admin.products.index'));
+
+        Storage::disk('s3')->assertExists($sharedPath);
+        Storage::disk('s3')->assertMissing($newPath);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.products.destroy', $otherProduct))
+            ->assertRedirect(route('admin.products.index'));
+
+        Storage::disk('s3')->assertMissing($sharedPath);
     }
 
     public function test_admin_can_toggle_product_availability(): void
@@ -229,6 +323,23 @@ class CatalogCrudTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_admin_login_can_remember_the_authenticated_admin(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@example.com',
+            'password' => 'secret-password',
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'admin@example.com',
+            'password' => 'secret-password',
+            'remember' => '1',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNotSame(null, $admin->fresh()->remember_token);
+    }
+
     public function test_admin_login_uses_light_neobrutalist_design_and_home_link(): void
     {
         $this->get(route('admin.login'))
@@ -236,8 +347,10 @@ class CatalogCrudTest extends TestCase
             ->assertSee('assets/css/admin.css', false)
             ->assertSee('Kembali ke Kopisthetics / Home')
             ->assertSee(route('home'), false)
-            ->assertDontSee('Ingat saya')
-            ->assertDontSee('name="remember"', false)
+            ->assertSee('Ingat Saya')
+            ->assertSee('name="remember"', false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('aria-pressed="false"', false)
             ->assertDontSee('Sign in with Google')
             ->assertDontSee('Not registered yet')
             ->assertDontSee('2026 DuskCoffee');
@@ -259,6 +372,24 @@ class CatalogCrudTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();
+    }
+
+    public function test_admin_login_error_banner_preserves_email_and_remember_choice(): void
+    {
+        $this->from(route('admin.login'))
+            ->post(route('admin.login.store'), [
+                'email' => 'admin@example.com',
+                'password' => 'wrong-password',
+                'remember' => '1',
+            ])
+            ->assertRedirect(route('admin.login'));
+
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('auth-error-banner', false)
+            ->assertSee('Email atau password tidak valid untuk akun admin.')
+            ->assertSee('value="admin@example.com"', false)
+            ->assertSee('value="1" checked', false);
     }
 
     public function test_admin_login_rejects_regular_user(): void

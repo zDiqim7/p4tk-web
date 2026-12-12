@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -52,8 +53,29 @@ class PublicPagesTest extends TestCase
                 ->assertSee('href="'.route('about').'"', false)
                 ->assertSee('data-cart-open', false)
                 ->assertSee('id="cart-drawer"', false)
-                ->assertSee('Pabrika Tuman Ltd.');
+                ->assertSee('Pabrika Tuman Ltd.')
+                ->assertSee('Portal Petugas')
+                ->assertSee('href="'.route('admin.login').'"', false);
         }
+    }
+
+    public function test_admin_dashboard_shortcut_is_only_shown_to_admin_users(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('class="admin-dashboard-shortcut"', false);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('class="admin-dashboard-shortcut"', false);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('class="admin-dashboard-shortcut"', false)
+            ->assertSee('href="'.route('admin.orders.index').'"', false)
+            ->assertSee('Ke Dashboard Pesanan');
     }
 
     public function test_explore_page_has_a_named_public_route(): void

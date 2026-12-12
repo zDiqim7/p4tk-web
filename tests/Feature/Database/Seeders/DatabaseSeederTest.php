@@ -34,8 +34,12 @@ class DatabaseSeederTest extends TestCase
         ]);
         $this->assertDatabaseHas('products', [
             'slug' => 'floral-drift',
-            'image_path' => null,
+            'image_path' => 'products/coffee-beans/solar-bloom.jpg',
         ]);
+        $this->assertSame(
+            20,
+            Product::query()->where('catalog_type', 'product')->distinct()->count('image_path'),
+        );
 
         foreach ([
             'nasi-goreng-kampung',

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Database\Seeders\CategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +16,9 @@ class CheckoutFlowTest extends TestCase
 
     public function test_product_checkout_saves_customization_and_order_for_admin_queue(): void
     {
-        $product = Product::factory()->create([
+        $this->seed(CategorySeeder::class);
+        $category = Category::query()->where('slug', 'biji-kopi')->firstOrFail();
+        $product = Product::factory()->for($category)->create([
             'name' => 'Arabika Sumatra',
             'catalog_type' => 'product',
             'price' => '85000.00',
@@ -71,7 +75,9 @@ class CheckoutFlowTest extends TestCase
 
     public function test_checkout_requires_delivery_address_for_delivery_order(): void
     {
-        $product = Product::factory()->create([
+        $this->seed(CategorySeeder::class);
+        $category = Category::query()->where('slug', 'minuman')->firstOrFail();
+        $product = Product::factory()->for($category)->create([
             'catalog_type' => 'menu',
             'price' => '25000.00',
         ]);

@@ -68,6 +68,25 @@ class OrderPipelineTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_guest_is_redirected_to_admin_login(): void
+    {
+        $this->get(route('admin.orders.index'))
+            ->assertRedirect(route('admin.login'));
+    }
+
+    public function test_admin_navigation_shows_the_pending_order_count(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Order::factory()->count(2)->create(['status' => 'pending']);
+        Order::factory()->create(['status' => 'processing']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index'))
+            ->assertOk()
+            ->assertSee('2 pesanan menunggu')
+            ->assertSee('admin-nav-badge', false);
+    }
+
     public function test_admin_order_dashboard_escapes_guest_contact_content(): void
     {
         $admin = User::factory()->admin()->create();
