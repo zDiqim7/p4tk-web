@@ -231,32 +231,64 @@ body.admin-page {
     padding-left: 1.2rem;
 }
 
-.auth-password-control {
-    position: relative;
+.admin-content .auth-password-control {
+    display: flex;
+    min-height: 2.8rem;
+    align-items: stretch;
+    border: var(--admin-border);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--admin-ink);
+    transition: box-shadow 140ms ease;
 }
 
-.auth-password-control input {
-    padding-right: 7rem;
+.admin-content .auth-password-control:focus-within,
+.admin-content .auth-password-control:has(.auth-password-toggle[aria-pressed='true']) {
+    box-shadow: 4px 4px 0 var(--admin-accent-light);
 }
 
-.auth-password-toggle {
-    position: absolute;
-    top: 50%;
-    right: 0.45rem;
-    min-width: 5.75rem;
-    min-height: 2.75rem;
+.admin-content .auth-password-control input,
+.admin-content .auth-password-control input:focus,
+.admin-content .auth-password-control input[aria-invalid='true'] {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    min-height: 0;
+    padding: 0.65rem 0.95rem;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: #fff;
+    box-shadow: none;
+    transform: none;
+    transition: none;
+}
+
+.admin-content .auth-password-control .auth-password-toggle {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 8.25rem;
+    min-width: 8.25rem;
+    min-height: 0;
+    margin: 0;
     padding: 0.4rem 0.55rem;
-    border: 2px solid var(--admin-ink);
+    border: 0;
+    border-left: var(--admin-border);
+    border-radius: 0;
     background: var(--admin-accent-light);
+    box-shadow: none;
     color: var(--admin-ink);
     cursor: pointer;
     font: inherit;
     font-size: 0.78rem;
-    font-weight: 800;
-    transform: translateY(-50%);
+    font-weight: 500;
+    text-align: center;
 }
 
-.auth-password-toggle:focus-visible,
+.admin-content .auth-password-control .auth-password-toggle:focus-visible {
+    outline: 2px dashed var(--admin-ink);
+    outline-offset: -5px;
+}
+
 .auth-remember:focus-within {
     outline: 3px dashed var(--admin-ink);
     outline-offset: 3px;
@@ -982,6 +1014,13 @@ body.admin-page {
 @media (max-width: 640px) {
     .auth-layout {
         padding: 5.5rem 1rem 2rem;
+    }
+
+    .auth-card,
+    .auth-form,
+    .auth-field,
+    .auth-password-control {
+        min-width: 0;
     }
 
     .auth-brand {
